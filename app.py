@@ -52,6 +52,17 @@ def load_events() -> list[dict]:
 
 
 events = load_events()
+uploaded = st.sidebar.file_uploader("Upload ToolWarden JSONL events", type=["jsonl", "json"])
+if uploaded:
+    rows = []
+    for line in uploaded.getvalue().decode("utf-8", errors="replace").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    if rows:
+        events = rows
+        st.sidebar.success(f"Loaded {len(rows):,} uploaded events")
 calls = [e for e in events if e.get("event") == "call" or "tool" in e]
 decisions = pd.Series([str(e.get("decision", "unknown")).lower() for e in calls])
 
