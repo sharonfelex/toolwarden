@@ -148,6 +148,8 @@ def make_handler(sd: Path, token: str, port: int | None = None):
             # point a domain at 127.0.0.1; the token already stops plain cross-site requests).
             host = (self.headers.get("Host") or "").lower()
             name, _, p = host.rpartition(":") if ":" in host else (host, "", "")
+            if os.environ.get("TOOLWARDEN_PUBLIC_BINDING") == "1":
+                return bool(name)
             return name in ("127.0.0.1", "localhost") and (port is None or p == str(port))
 
         def do_GET(self):
